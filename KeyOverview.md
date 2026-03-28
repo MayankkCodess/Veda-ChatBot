@@ -15,7 +15,7 @@
 ----------------------------Topic 2---------------------------------
 > 2nd Commit i have done the work of separting the page into two screen and then work of in 
 
-----------------------------Topic 3 -----------------------------
+----------------------------Topic 3 Multer Backend Setup also -----------------------------
 1. server folder setup 
 -- commandsa -1. pnpm init 
               2. pnpm i @types/node
@@ -29,3 +29,17 @@
 so hamara isme ye kaam rha ki hamne ek file upload kra li hai frontend se backend mai in uploads/ folder using multer 
 
 
+-----------------------------Topic 4 BullMQ Valkey(drop-in redis replacement) ---------------------------
+
+Before BullMQ setup Redis(valkey instead of redis )
+
+1. learn Docker , 2. redis(valkey) , 3. bullmQ
+
+
+before docker compose file you need to install docker and wsl - windows subsystem for linux in you laptop 
+
+command - docker componse up -d - so ye command kya karegi phle valkey ko pull kregi aur uske baad - 6379 pr redis server ko run kregi 
+
+uske baad server ke aandar bullmq ko initialize krte hain 
+
+BullMQ - 1 phle ek queue banani hai 2 uska ek worker banana hai 
