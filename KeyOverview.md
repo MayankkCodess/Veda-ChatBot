@@ -13,3 +13,19 @@
 > Now full clerk and nextjs setup work done 
 
 ----------------------------Topic 2---------------------------------
+> 2nd Commit i have done the work of separting the page into two screen and then work of in 
+
+----------------------------Topic 3 -----------------------------
+1. server folder setup 
+-- commandsa -1. pnpm init 
+              2. pnpm i @types/node
+              3. pnpm i express@4.x
+              4. pnpm i @types/express@4.x -D
+              5. pnpm i cors 
+              6. pnpm i multer 
+              7. pnpm i @types/multer -D
+
+
+so hamara isme ye kaam rha ki hamne ek file upload kra li hai frontend se backend mai in uploads/ folder using multer 
+
+
