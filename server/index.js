@@ -2,6 +2,11 @@ import express from "express";
 import cors from "cors";
 import multer from "multer";
 import { Queue } from "bullmq";
+import dotenv from "dotenv"; 
+
+dotenv.config({
+  path:"./.env"
+}); 
 
 const queue = new Queue("file-upload-queue", { // notice ynha object lega
   connection: {

@@ -98,3 +98,10 @@ PDF → custom parser → clean text → chunk → embeddings → Qdrant
 
 
 > after this now hame kya karna hoga ki har document ke liye vector embeddings banani hai aur uske liye bhi haam langchain ka use krenge 
+
+
+---------------------New Work --------------------
+
+1. so isme phle hamane kya kiya ki ek banaya qdrantClient ,etc 
+2. then openAI embeddings ka work hamne kiya 
+3. now 3rd hame vectorstore create krna hai 
