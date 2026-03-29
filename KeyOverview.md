@@ -105,3 +105,24 @@ PDF → custom parser → clean text → chunk → embeddings → Qdrant
 1. so isme phle hamane kya kiya ki ek banaya qdrantClient ,etc 
 2. then openAI embeddings ka work hamne kiya 
 3. now 3rd hame vectorstore create krna hai 
+
+                     flow till now 
+ab tak complete ho chuka hai  - clerk authentication -> upload from frontend -> queue create (bullmq , valkey redis) -> worker(node ka) -> chunks pdf(using worker) -> huggingface embeddings (for each chunks in worker.js) -> store in qdrantDb(inside worker.js function) 
+
+-------------------------Now ab Retrievval ka kaam start hoga -------
+>>>> Here we are going to do retrieval - ie. query our vector DB
+-this command - curl http://localhost:8000/chat
+> Below very imp discussion regarding production setup
+
+The real problem on AWS is that t3.micro (free tier) only has 1GB RAM — the all-MiniLM-L6-v2 model alone needs ~500MB, leaving almost nothing for Node.js + your app. It will crash.
+My recommendation — switch to Gemini embeddings for production. It's free up to a generous limit and requires zero RAM on your server:
+bashpnpm add @langchain/google-genai
+jsimport { GoogleGenerativeAIEmbeddings } from "@langchain/google-genai";
+
+const embeddings = new GoogleGenerativeAIEmbeddings({
+  model: "text-embedding-004",
+  apiKey: process.env.GEMINI_API_KEY,
+});
+Just get a free API key from aistudio.google.com and add it to .env:
+envGEMINI_API_KEY=your_key_here
+One important thing — if you switch embedding models, the vector dimensions change. all-MiniLM-L6-v2 outputs 384 dimensions, Gemini outputs 768 dimensions. You must delete the pdf-docs collection in Qdrant and re-embed everything when you switch, otherwise Qdrant will reject the new vectors with a dimension mismatch error.

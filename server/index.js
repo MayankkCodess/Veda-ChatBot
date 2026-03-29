@@ -2,6 +2,8 @@ import express from "express";
 import cors from "cors";
 import multer from "multer";
 import { Queue } from "bullmq";
+import { HuggingFaceTransformersEmbeddings } from "@langchain/community/embeddings/huggingface_transformers";
+import { QdrantVectorStore } from "@langchain/qdrant";
 import dotenv from "dotenv"; 
 
 dotenv.config({
@@ -47,6 +49,25 @@ app.post("/upload/pdf", upload.single("pdf"), async (req, res) => {
   // basically kya jb pdf field ki file upload ho jayegi toh woh uploads folder ke andar aa jayegi
   return res.json({ message: "file uploaded successfully." });
 });
+
+app.get('/chat' , async (req,res)=>{
+  // hame vectorDB se relevant documents query ke acc. mangane hain 
+  const userQuery = 'What is network architecture and types';
+   const embeddings = new HuggingFaceTransformersEmbeddings({
+        modelName: "sentence-transformers/all-MiniLM-L6-v2",
+        dtype: "fp32",
+      });
+  // Step 2: connect to EXISTING collection (not fromDocuments — that creates new)
+    const vectorStore = await QdrantVectorStore.fromExistingCollection(embeddings, {
+      url: "http://localhost:6333",
+      collectionName: "pdf-docs",
+    });
+       const retriever = vectorStore.asRetriever({
+        k:2,
+       })
+       const result = await retriever.invoke(userQuery);
+       return res.json({ query: userQuery, results: result });
+})
 
 app.listen(8000, () => {
   console.log("server is running at port 8000");
