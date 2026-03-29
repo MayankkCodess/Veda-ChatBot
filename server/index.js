@@ -4,21 +4,17 @@ import multer from "multer";
 import { Queue } from "bullmq";
 import { HuggingFaceTransformersEmbeddings } from "@langchain/community/embeddings/huggingface_transformers";
 import { QdrantVectorStore } from "@langchain/qdrant";
-// import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
-// import { HumanMessage, SystemMessage } from "@langchain/core/messages";
-import OpenAI from "openai";
+import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
+import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 
-import dotenv from "dotenv"; 
+import dotenv from "dotenv";
 
 dotenv.config({
-  path:"./.env"
-}); 
+  path: "./.env",
+});
 
-const client = new OpenAI({
-  apiKey:process.env.OPENAI_API_KEY,
-})
-
-const queue = new Queue("file-upload-queue", { // notice ynha object lega
+const queue = new Queue("file-upload-queue", {
+  // notice ynha object lega
   connection: {
     host: "localhost",
     port: "6379",
@@ -58,51 +54,69 @@ app.post("/upload/pdf", upload.single("pdf"), async (req, res) => {
   return res.json({ message: "file uploaded successfully." });
 });
 
-app.get('/chat' , async (req,res)=>{
-  // hame vectorDB se relevant documents query ke acc. mangane hain 
-  const userQuery = req.query.message || 'What is network architecture and types';
-   const embeddings = new HuggingFaceTransformersEmbeddings({
-        modelName: "sentence-transformers/all-MiniLM-L6-v2",
-        dtype: "fp32",
-      });
-  // Step 2: connect to EXISTING collection (not fromDocuments — that creates new)
-    const vectorStore = await QdrantVectorStore.fromExistingCollection(embeddings, {
-      url: "http://localhost:6333",
-      collectionName: "pdf-docs",
+app.get("/chat", async (req, res) => {
+  try {
+    // hame vectorDB se relevant documents query ke acc. mangane hain
+    const userQuery =
+      req?.query?.message || "What is network architecture and types";
+    const embeddings = new HuggingFaceTransformersEmbeddings({
+      modelName: "sentence-transformers/all-MiniLM-L6-v2",
+      dtype: "fp32",
     });
-       const retriever = vectorStore.asRetriever({
-        k:2,
-       })
-       const result = await retriever.invoke(userQuery);
-    
+    // Step 2: connect to EXISTING collection (not fromDocuments — that creates new)
+    const vectorStore = await QdrantVectorStore.fromExistingCollection(
+      embeddings,
+      {
+        url: "http://localhost:6333",
+        collectionName: "pdf-docs",
+      },
+    );
+    // Step 3: retrieve top 2 relevant chunks
+    const retriever = vectorStore.asRetriever({ k: 2 });
+    const result = await retriever.invoke(userQuery);
 
-      const SYSTEM_PROMPT = `
-      You are helpful AI Assistance who answers user Query based on the available context from pdf file.
+    // Step 4: build system prompt with context (same structure as tutorial)
+    const SYSTEM_PROMPT = `
+      You are a helpful AI assistant who answers user queries based on the available context from a PDF file.
+      Only answer based on the context below. If the answer is not in the context, say "I don't have enough information to answer this."
       Context:
       ${JSON.stringify(result)}
-      `;
+    `;
 
-      const chatResult = await client.chat.completions.create({
-        model:'gpt-4.1',
-        message:[
-          {"role":"system" , content:SYSTEM_PROMPT},
-          {"role":'user',content:userQuery}
-        ]
-      })
+    // const chatResult = await client.chat.completions.create({
+    //   model: "gpt-4.1",
+    //   message: [
+    //     { role: "system", content: SYSTEM_PROMPT },
+    //     { role: "user", content: userQuery },
+    //   ],
+    // });
 
-  // Step 5: call Gemini with the context + user query
-    // const llm = new ChatGoogleGenerativeAI({
-    //   model: "gemini-1.5-flash",
-    //   apiKey: process.env.GEMINI_API_KEY,
-    // }); 
+    // Step 5: call Gemini with the context + user query
+    const llm = new ChatGoogleGenerativeAI({
+      model: "gemini-2.0-flash",
+      apiKey: process.env.GEMINI_API_KEY,
+    });
 
-    //  const response = await llm.invoke([
-    //   new SystemMessage(SYSTEM_PROMPT),
-    //   new HumanMessage(userQuery),
-    // ]);
+    const chatResult = await llm.invoke([
+      new SystemMessage(SYSTEM_PROMPT),
+      new HumanMessage(userQuery),
+    ]);
 
-      return res.json({message:chatResult.choices[0].message.content, relevantDocs: result });
-})
+    // return res.json({ //OPENAI Response
+    //   message: chatResult.choices[0].message.content,
+    //   relevantDocs: result,
+    // });
+
+    // Step 6: return response (same shape as tutorial's openai response)
+    return res.json({
+      message: chatResult.content, // same key as tutorial used
+      relevantDocs: result,
+    });
+  } catch (err) {
+    console.error("Chat error:", err?.message);
+    return res.status(500).json({ error: err?.message });
+  }
+});
 
 app.listen(8000, () => {
   console.log("server is running at port 8000");
