@@ -43,3 +43,58 @@ command - docker componse up -d - so ye command kya karegi phle valkey ko pull k
 uske baad server ke aandar bullmq ko initialize krte hain 
 
 BullMQ - 1 phle ek queue banani hai 2 uska ek worker banana hai 
+
+------------------qdrant , openai , document walla kaam hai ----
+
+1. sabse phle langchain qdrant installation pr read krna hai 
+2. uske baad document ko chunk mai krne keliye
+so for above line visit -  langchain javascript pdf loader 
+
+3. after above work you have to visit - pdf chunking langchain js 
+
+Error Coming - WHY THIS ERROR IS COMING
+Error:
+ERR_PACKAGE_PATH_NOT_EXPORTED
+
+👉 Inside pdf-parse
+it is trying to access:
+
+./lib/pdf.js/...
+
+But Node (>=18) says:
+
+❌ “You are not allowed to access internal files”
+
+Because of "exports" restriction.
+
+👉 And unfortunately:
+
+LangChain PDFLoader still depends on this broken path
+✅ BEST FIX (DO THIS EXACTLY)
+🔧 Step 1: Remove broken version
+pnpm remove pdf-parse
+🔧 Step 2: Install working version
+pnpm add pdf-parse@1.1.1
+
+👉 This version does NOT enforce strict exports
+👉 So LangChain loader works
+
+
+>VVV Imp - 
+PRODUCTION ADVICE (VERY IMPORTANT 🚨)
+
+For your ChatBot / PlacementPrep:
+
+👉 Don’t trust:
+
+LangChain loaders (they break often)
+
+👉 Do this instead:
+
+PDF → custom parser → clean text → chunk → embeddings → Qdrant
+
+👉 This is how real systems are built
+
+
+
+> after this now hame kya karna hoga ki har document ke liye vector embeddings banani hai aur uske liye bhi haam langchain ka use krenge 
