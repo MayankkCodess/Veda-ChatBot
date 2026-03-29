@@ -4,7 +4,7 @@ import multer from "multer";
 import { Queue } from "bullmq";
 import { HuggingFaceTransformersEmbeddings } from "@langchain/community/embeddings/huggingface_transformers";
 import { QdrantVectorStore } from "@langchain/qdrant";
-import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
+import { ChatGroq } from "@langchain/groq";
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 
 import dotenv from "dotenv";
@@ -77,11 +77,11 @@ app.get("/chat", async (req, res) => {
 
     // Step 4: build system prompt with context (same structure as tutorial)
     const SYSTEM_PROMPT = `
-      You are a helpful AI assistant who answers user queries based on the available context from a PDF file.
-      Only answer based on the context below. If the answer is not in the context, say "I don't have enough information to answer this."
-      Context:
-      ${JSON.stringify(result)}
-    `;
+  You are a helpful AI assistant who answers user queries based on the available context from a PDF file.
+  Only answer based on the context below. If the answer is not in the context, say "I don't have enough information to answer this."
+  Context:
+  ${result.map((doc, i) => `Chunk ${i + 1}: ${doc.pageContent}`).join("\n\n")}
+`;
 
     // const chatResult = await client.chat.completions.create({
     //   model: "gpt-4.1",
@@ -92,9 +92,14 @@ app.get("/chat", async (req, res) => {
     // });
 
     // Step 5: call Gemini with the context + user query
-    const llm = new ChatGoogleGenerativeAI({
-      model: "gemini-2.0-flash",
-      apiKey: process.env.GEMINI_API_KEY,
+    // const llm = new ChatGoogleGenerativeAI({
+    //   model: "gemini-2.0-flash",
+    //   apiKey: process.env.GEMINI_API_KEY,
+    // });
+
+    const llm = new ChatGroq({
+      model: "llama-3.3-70b-versatile", // free, very capable model
+      apiKey: process.env.GROQ_API_KEY,
     });
 
     const chatResult = await llm.invoke([
