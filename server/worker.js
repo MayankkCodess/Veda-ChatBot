@@ -38,7 +38,6 @@ const worker = new Worker(
       const chunks = await splitter.splitDocuments(docs); //why don't we use await here
       console.log(`Split into ${chunks.length} chunks`);
 
-
       // // Check API key
       // if (!process.env.OPENAI_API_KEY) {
       //   throw new Error("Missing OpenAI API Key");
@@ -49,14 +48,12 @@ const worker = new Worker(
       //   apiKey: process.env.OPENAI_API_KEY,
       // });
 
-
       // Step 3: Create embeddings using local HuggingFace model
       // NOTE: requires `pnpm add @xenova/transformers`
       const embeddings = new HuggingFaceTransformersEmbeddings({
         modelName: "sentence-transformers/all-MiniLM-L6-v2",
         dtype: "fp32",
       });
-
 
       // so ab hona kya chahiye jab ham below vector store ko run krenge toh ,
       // jo docs hamare paas hain unki vector embeddings ban jani chahiye
@@ -66,7 +63,6 @@ const worker = new Worker(
         collectionName: "pdf-docs",
       });
       console.log(`✅ Stored ${chunks.length} chunks in Qdrant`);
-
 
       // const vectorStore = await QdrantVectorStore.fromDocuments(
       //   texts,
@@ -78,12 +74,10 @@ const worker = new Worker(
       // );
       // await vectorStore.addDocuments(texts);
       // console.log(`All docs are added to Vector Store`);
-
-
     } catch (err) {
-       console.error("❌ Worker job failed:", err?.message);
-  console.error(err?.stack);
-  throw err;
+      console.error("❌ Worker job failed:", err?.message);
+      console.error(err?.stack);
+      throw err;
     }
   },
   {
@@ -98,7 +92,7 @@ const worker = new Worker(
 
 // so worker waise toh khud hi listen krna start krdeta hai
 worker.on("failed", (job, err) => {
-  console.error(`Job ${job?.id} failed with error:`, err);  // log the whole object, not just .message
+  console.error(`Job ${job?.id} failed with error:`, err); // log the whole object, not just .message
 });
 
 worker.on("completed", (job) => {
