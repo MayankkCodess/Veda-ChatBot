@@ -1,6 +1,6 @@
-Veda — AI-Powered PDF Chat using RAG (Retrieval-Augmented Generation)
+Nova— AI-Powered PDF Chat using RAG (Retrieval-Augmented Generation)
 
-Veda is a full-stack AI chatbot that lets you upload any PDF and chat with it intelligently.
+Nova is a full-stack AI chatbot that lets you upload any PDF and chat with it intelligently.
 Built with a production-ready queue-based architecture.
 
 
